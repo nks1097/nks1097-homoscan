@@ -72,7 +72,8 @@ python homoscan.py exemplo.com.br -d dictionaries/portuguese.dict -r
 | `--tops+`, `--tops-plus` | Ativa o conjunto **Tops+ Homografias** (`ı`, `ɗ`, `ƴ`, `ɩ`, `ƒ`, `0`). |
 | `--fuzzers tops,tops+` | Seleciona algoritmos específicos por nome (`tops`, `tops+`, `homoglyph`, `cyrillic`, etc.). |
 | `--min-correlacao <0..100>` | Filtra somente variações com grau de correlação visual maior ou igual ao percentual informado. |
-| `--unicode` | Mantém os domínios IDN em Unicode legível também nas saídas `list`, `csv` e `json`. |
+| `--unicode` | Exibe domínios homográficos em Unicode legível (já ativo por padrão em todas as saídas). |
+| `--punycode` | Exibe os domínios IDN em formato técnico Punycode (`xn--...`) em vez de Unicode. |
 
 ---
 

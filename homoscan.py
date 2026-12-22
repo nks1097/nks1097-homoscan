@@ -1159,7 +1159,7 @@ class Fuzzer():
 			if not VALID_FQDN_REGEX.match(domain.get('domain')):
 				self.domains.discard(domain)
 
-	def permutations(self, registered=False, unregistered=False, dns_all=False, unicode=False, min_correlacao=0.0):
+	def permutations(self, registered=False, unregistered=False, dns_all=False, unicode=True, min_correlacao=0.0):
 		if registered and not unregistered:
 			domains = [x.copy() for x in self.domains if x.is_registered()]
 		elif unregistered and not registered:
@@ -1182,7 +1182,11 @@ class Fuzzer():
 		if unicode:
 			def _punydecode(x):
 				try:
-					x['domain'] = idna.decode(x['domain'])
+					raw_puny = x['domain']
+					decoded = idna.decode(raw_puny)
+					if decoded != raw_puny:
+						x['punycode'] = raw_puny
+						x['domain'] = decoded
 				except Exception:
 					pass
 				return x
@@ -1409,12 +1413,12 @@ class Format():
 	def list(self):
 		return '\n'.join([x.get('domain') for x in sorted(self.domains)])
 
-	def cli(self):
+	def cli(self, show_unicode=True):
 		cli_lines = []
 		domains = list(self.domains)
 		if not domains:
 			return ''
-		if sys.stdout.encoding and sys.stdout.encoding.lower() == 'utf-8':
+		if show_unicode:
 			for domain in domains:
 				try:
 					domain.update(domain=idna.decode(domain.get('domain')))
@@ -1496,7 +1500,8 @@ def run(**kwargs):
 	parser.add_argument('--tops', action='store_true', help='Ativa exclusivamente/inclui o conjunto Tops Homografias')
 	parser.add_argument('--tops-plus', '--tops+', dest='tops_plus', action='store_true', help='Ativa exclusivamente/inclui o conjunto Tops+ Homografias')
 	parser.add_argument('--min-correlacao', type=float, metavar='PCT', default=0.0, help='Filtra domínios com correlação de homografia mínima (0 a 100)')
-	parser.add_argument('--unicode', action='store_true', help='Exibe domínios IDN em Unicode legível também na saída list/csv/json')
+	parser.add_argument('--unicode', action='store_true', help='Exibe domínios homográficos em Unicode legível (ativo por padrão)')
+	parser.add_argument('--punycode', action='store_true', help='Exibe domínios IDN em formato Punycode (xn--...) em vez de Unicode')
 	parser.add_argument('-g', '--geoip', action='store_true', help='Consulta a localização geográfica (GeoIP) dos IPs')
 	parser.add_argument('--lsh', metavar='LSH', nargs='?', const='ssdeep', choices=['ssdeep', 'tlsh'],
 		help='Avalia similaridade de página web via algoritmo LSH: ssdeep ou tlsh (padrão: ssdeep)')
@@ -1540,6 +1545,15 @@ def run(**kwargs):
 		return
 
 	args = parser.parse_args()
+	show_unicode = not args.punycode
+
+	if not args.output:
+		for stream in (sys.stdout, sys.stderr):
+			if hasattr(stream, 'reconfigure'):
+				try:
+					stream.reconfigure(encoding='utf-8', errors='replace')
+				except Exception:
+					pass
 
 	threads = []
 	jobs = queue.Queue()
@@ -1705,7 +1719,7 @@ def run(**kwargs):
 		parser.error('os algoritmos selecionados não geraram permutações para o domínio informado')
 
 	if args.format == 'list':
-		filtered = fuzz.permutations(unicode=args.unicode, min_correlacao=args.min_correlacao)
+		filtered = fuzz.permutations(unicode=show_unicode, min_correlacao=args.min_correlacao)
 		print(Format(filtered).list())
 		if hasattr(sys, '_stdout'):
 			sys.stdout = sys._stdout
@@ -1837,7 +1851,7 @@ r''' _   _ _  ______  _  ___   ___ _____      _   _                       ____
 		registered=args.registered,
 		unregistered=args.unregistered,
 		dns_all=args.all,
-		unicode=args.unicode,
+		unicode=show_unicode,
 		min_correlacao=args.min_correlacao,
 	)
 
@@ -1865,7 +1879,7 @@ r''' _   _ _  ______  _  ___   ___ _____      _   _                       ____
 		elif args.format == 'json':
 			print(Format(domains).json())
 		elif args.format == 'cli':
-			print(Format(domains).cli())
+			print(Format(domains).cli(show_unicode=show_unicode))
 
 	if hasattr(sys, '_stdout'):
 		sys.stdout = sys._stdout
