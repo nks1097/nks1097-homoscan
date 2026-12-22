@@ -954,8 +954,8 @@ class Fuzzer():
 	def __exit__(self, exc_type, exc_val, exc_tb):
 		return
 
-	def _mix_glyphs(self, glyph_map):
-		"""Gera substituições de 1 e 2 glifos por domínio respeitando grafemas compostos."""
+	def _mix_glyphs(self, glyph_map, multi_char=True):
+		"""Gera substituições de glifos respeitando grafemas compostos (1 caractere se multi_char=False)."""
 		def mix(dom_str):
 			clusters = _split_graphemes(dom_str)
 			for i, cl in enumerate(clusters):
@@ -967,6 +967,8 @@ class Fuzzer():
 					yield ''.join(clusters[:i]) + g + ''.join(clusters[i+2:])
 
 		result1 = set(mix(self.domain))
+		if not multi_char:
+			return result1
 		result2 = set()
 		for r in result1:
 			result2.update(set(mix(r)))
@@ -993,15 +995,13 @@ class Fuzzer():
 	def _homoglyph(self):
 		md = lambda a, b: {k: set(a.get(k, [])) | set(b.get(k, [])) for k in set(a.keys()) | set(b.keys())}
 		glyphs = md(self.glyphs_ascii, self.glyphs_unicode)
-		glyphs = md(glyphs, self.glyphs_tops)
-		glyphs = md(glyphs, self.glyphs_tops_plus)
-		return self._mix_glyphs(glyphs)
+		return self._mix_glyphs(glyphs, multi_char=True)
 
 	def _tops(self):
-		return self._mix_glyphs(self.glyphs_tops)
+		return self._mix_glyphs(self.glyphs_tops, multi_char=False)
 
 	def _tops_plus(self):
-		return self._mix_glyphs(self.glyphs_tops_plus)
+		return self._mix_glyphs(self.glyphs_tops_plus, multi_char=False)
 
 	def _hyphenation(self):
 		return {self.domain[:i] + '-' + self.domain[i:] for i in range(1, len(self.domain))}
@@ -1093,7 +1093,7 @@ class Fuzzer():
 			))
 
 		default_fuzzers = [
-			'addition', 'bitsquatting', 'cyrillic', 'homoglyph', 'tops', 'tops+',
+			'addition', 'bitsquatting', 'cyrillic', 'tops', 'tops+', 'homoglyph',
 			'hyphenation', 'insertion', 'omission', 'plural', 'repetition',
 			'replacement', 'subdomain', 'transposition', 'vowel-swap', 'dictionary',
 		]

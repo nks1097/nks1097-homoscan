@@ -9,9 +9,9 @@ Motor em português para detecção de ataques homográficos IDN, typosquatting,
 
 ## Principais Recursos e Melhorias
 
-- **Conjuntos Dedicados `Tops` e `Tops+` (também acionáveis por flag):**
-  - **`--tops` (ou `--fuzzers tops`):** inclui `ċ`, `ẹ`, `ė`, `ġ`, `ı`, `ï`, `í`, `ì`, `į`, `ĵ`, `ņ`, `ơ`, `ọ`, `ţ`, `ư`, `ų`, `ż`, `ȧ` (`ȧ`), `ạ` (`ạ`), `ị` (`ị`), `ȯ` (`ȯ`), `ş`, `ł`, `đ`, `ß`, `ą`, `ę`, `ľ`, `I`, `ỵ`, `y̨`, `y̧`, `e̛`, `t̛`, `i̛`, `f̛`, `g̛`, `y̛`, `s̛`, `ɓ`, `ƙ`, `ʋ`, `Ɩ` (`ɩ`).
-  - **`--tops+` / `--tops-plus` (ou `--fuzzers tops+`):** inclui os caracteres de altíssima confusão visual `ı`, `ɗ`, `ƴ`, `ɩ`, `ƒ`, `0`.
+- **Conjuntos Dedicados `Tops` e `Tops+` (substituição única, sem cirílicos, acionáveis por flag):**
+  - **`--tops` (ou `--fuzzers tops`):** inclui `ċ`, `ẹ`, `ė`, `ġ`, `ı`, `ï`, `í`, `ì`, `į`, `ĵ`, `ņ`, `ơ`, `ọ`, `ţ`, `ư`, `ų`, `ż`, `ȧ` (`ȧ`), `ạ` (`ạ`), `ị` (`ị`), `ȯ` (`ȯ`), `ş`, `ł`, `đ`, `ß`, `ą`, `ę`, `ľ`, `I`, `ỵ`, `y̨`, `y̧`, `e̛`, `t̛`, `i̛`, `f̛`, `g̛`, `y̛`, `s̛`, `ɓ`, `ƙ`, `ʋ`, `Ɩ` (`ɩ`), substituindo **apenas 1 caractere por variação** e **sem misturar caracteres cirílicos**.
+  - **`--tops+` / `--tops-plus` (ou `--fuzzers tops+`):** inclui os caracteres de altíssima confusão visual `ı`, `ɗ`, `ƴ`, `ɩ`, `ƒ`, `0`, também substituindo **apenas 1 caractere por variação** e **sem cirílicos**.
   - **Tratamento inteligente de grafemas compostos:** preservação de marcas combinantes (`e̛`, `t̛`, `i̛`, `f̛`, `g̛`, `y̛`, `s̛`, `y̨`, `y̧`) e normalização automática para **NFC** antes da codificação Punycode/IDNA2008.
 - **Homografias Adicionais Ampliadas:** inclusão de equivalências cirílicas, gregas e latinas extras (`а`, `с`, `е`, `о`, `р`, `х`, `у`, `і`, `ѕ`, `ј`, `ԁ`, `һ`, `ɡ`, `α`, `ϲ`, `ι`, `κ`, `ν`, `ο`, `ρ`, `τ`, `υ`, `χ`) e dígrafos visuais (`rn`↔`m`, `vv`↔`w`, `uu`↔`w`, `cl`↔`d`, `nn`↔`m`, `ii`↔`u`, `ri`↔`n`, `lo`↔`b`, `ss`↔`ß`).
 - **Grau de Correlação de Homografia (0% a 100%):**
